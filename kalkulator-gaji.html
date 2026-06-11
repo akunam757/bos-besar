@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Gaji Bersih Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F4F0;
+      --surface: #FFFFFF;
+      --surface2: #F0EEE9;
+      --border: #E2DED6;
+      --text: #1A1916;
+      --text-muted: #6B6760;
+      --text-hint: #9B9891;
+      --accent: #1D5C3A;
+      --accent-light: #E8F4EE;
+      --accent-mid: #2D7A50;
+      --danger: #8B2020;
+      --danger-light: #FBF0F0;
+      --warn: #7A4A10;
+      --warn-light: #FDF5E8;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--accent);
+      color: white;
+      padding: 2rem 1.5rem 2.5rem;
+      text-align: center;
+    }
+    header .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: 14px;
+      opacity: 0.75;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .header-pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      font-size: 12px;
+      padding: 4px 12px;
+      margin-top: 14px;
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* FORM ELEMENTS */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .grid1 { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .idr { position: relative; }
+    .idr-prefix {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-hint);
+      pointer-events: none;
+      font-weight: 500;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+    }
+    .idr input[type="number"] { padding-left: 36px; }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29,92,58,0.1);
+      background: var(--surface);
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6760' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* TOGGLE */
+    .toggle-group { display: flex; flex-direction: column; gap: 0; }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-item:last-child { border-bottom: none; }
+    .toggle-text .label { font-size: 14px; font-weight: 500; }
+    .toggle-text .sub { font-size: 12px; color: var(--text-hint); margin-top: 1px; }
+    .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 22px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .switch-track::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .switch input:checked + .switch-track { background: var(--accent); }
+    .switch input:checked + .switch-track::before { transform: translateX(18px); }
+
+    /* HITUNG BUTTON */
+    .btn-hitung {
+      width: 100%;
+      padding: 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.02em;
+      transition: background 0.15s, transform 0.1s;
+      box-shadow: 0 2px 8px rgba(29,92,58,0.25);
+    }
+    .btn-hitung:hover { background: var(--accent-mid); }
+    .btn-hitung:active { transform: scale(0.99); }
+
+    /* RESULTS */
+    #results { display: none; }
+    #results.show { display: block; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    .stat-card {
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      border: 1px solid;
+    }
+    .stat-card.thp {
+      background: var(--accent-light);
+      border-color: #A8D5BC;
+      grid-column: span 2;
+    }
+    .stat-card.potong { background: var(--danger-light); border-color: #F0BFBF; }
+    .stat-card.pph { background: var(--warn-light); border-color: #EED4A0; }
+    .stat-card.bruto { background: var(--surface2); border-color: var(--border); }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .stat-card.thp .stat-label { color: var(--accent); }
+    .stat-card.potong .stat-label { color: var(--danger); }
+    .stat-card.pph .stat-label { color: var(--warn); }
+    .stat-card.bruto .stat-label { color: var(--text-muted); }
+    .stat-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .stat-card.thp .stat-val { font-size: 26px; color: var(--accent); }
+    .stat-card.potong .stat-val { font-size: 20px; color: var(--danger); }
+    .stat-card.pph .stat-val { font-size: 20px; color: var(--warn); }
+    .stat-card.bruto .stat-val { font-size: 20px; color: var(--text); }
+
+    /* BREAKDOWN TABLE */
+    .br-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .br-table tr { border-bottom: 1px solid var(--border); }
+    .br-table tr:last-child { border-bottom: none; }
+    .br-table td { padding: 9px 4px; }
+    .br-table td:last-child { text-align: right; font-weight: 500; white-space: nowrap; padding-left: 12px; }
+    .br-table .indent td:first-child { padding-left: 16px; color: var(--text-muted); }
+    .br-table .subtotal td { font-weight: 600; background: var(--surface2); }
+    .br-table .subtotal td:first-child { padding-left: 4px; border-radius: 6px 0 0 6px; }
+    .br-table .subtotal td:last-child { border-radius: 0 6px 6px 0; }
+    .neg { color: var(--danger); }
+    .pos { color: var(--accent); }
+
+    /* FOOTER NOTE */
+    .note {
+      background: #FFFBF0;
+      border: 1px solid #EEDFA5;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--warn);
+      line-height: 1.6;
+      margin-top: 1rem;
+    }
+    .note strong { font-weight: 600; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 12px;
+      color: var(--text-hint);
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    /* PRINT */
+    @media print {
+      header { background: #1D5C3A !important; -webkit-print-color-adjust: exact; }
+      .btn-hitung, .btn-reset { display: none; }
+      #results { display: block !important; }
+    }
+
+    @media (max-width: 520px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .stat-card.thp { grid-column: span 1; }
+      header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Alat Hitung Keuangan</div>
+  <h1>Kalkulator Gaji Bersih</h1>
+  <p>Hitung take home pay dengan tunjangan, BPJS, dan PPh 21 secara otomatis</p>
+  <div class="header-pill">Tarif UU HPP 2022 &amp; PTKP PMK 101/2016</div>
+</header>
+
+<main>
+
+  <!-- DATA KARYAWAN -->
+  <div class="card">
+    <div class="card-title">Data Karyawan</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Status PTKP</label>
+        <select id="ptkp">
+          <option value="TK0">TK/0 — Tidak kawin, 0 tanggungan</option>
+          <option value="TK1">TK/1 — Tidak kawin, 1 tanggungan</option>
+          <option value="TK2">TK/2 — Tidak kawin, 2 tanggungan</option>
+          <option value="TK3">TK/3 — Tidak kawin, 3 tanggungan</option>
+          <option value="K0" selected>K/0 — Kawin, 0 tanggungan</option>
+          <option value="K1">K/1 — Kawin, 1 tanggungan</option>
+          <option value="K2">K/2 — Kawin, 2 tanggungan</option>
+          <option value="K3">K/3 — Kawin, 3 tanggungan</option>
+          <option value="HB0">HB/0 — Penghasilan digabung suami-istri</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Status NPWP</label>
+        <select id="npwp">
+          <option value="1">Memiliki NPWP</option>
+          <option value="1.2">Tidak memiliki NPWP (+20% pajak)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Metode perhitungan PPh 21</label>
+        <select id="pph_method">
+          <option value="netto">Netto — dipotong dari karyawan</option>
+          <option value="bruto">Gross up — ditanggung perusahaan</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Periode hitung</label>
+        <select id="periode">
+          <option value="1">Bulanan (1 bulan)</option>
+          <option value="3">Triwulanan (3 bulan)</option>
+          <option value="6">Semesteran (6 bulan)</option>
+          <option value="12">Tahunan (12 bulan)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- KOMPONEN GAJI -->
+  <div class="card">
+    <div class="card-title">Komponen Penghasilan</div>
+    <div class="grid1">
+      <div class="field">
+        <label>Gaji pokok per bulan</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="gaji_pokok" value="10000000" min="0" step="100000">
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Tunjangan jabatan</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="tj_jabatan" value="2000000" min="0" step="100000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tunjangan transport</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="tj_transport" value="500000" min="0" step="100000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tunjangan makan</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="tj_makan" value="300000" min="0" step="100000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tunjangan komunikasi</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="tj_komunikasi" value="0" min="0" step="100000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tunjangan lainnya</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="tj_lain" value="0" min="0" step="100000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tunjangan pajak (jika ada)</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="tj_pajak" value="0" min="0" step="100000">
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Bonus / Insentif bulan ini</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="bonus" value="0" min="0" step="100000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Lembur bulan ini</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="lembur" value="0" min="0" step="100000">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BPJS & POTONGAN -->
+  <div class="card">
+    <div class="card-title">BPJS &amp; Potongan</div>
+    <div class="toggle-group">
+      <div class="toggle-item">
+        <div class="toggle-text">
+          <div class="label">BPJS Ketenagakerjaan</div>
+          <div class="sub">JHT 2% + JP 1% ditanggung karyawan (dari gaji pokok)</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="bpjs_tk" checked>
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="toggle-item">
+        <div class="toggle-text">
+          <div class="label">BPJS Kesehatan</div>
+          <div class="sub">1% dari gaji pokok, maksimal Rp 480.000/bulan</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="bpjs_kes" checked>
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="toggle-item">
+        <div class="toggle-text">
+          <div class="label">Dana Pensiun / Iuran Pensiun</div>
+          <div class="sub">1% dari gaji pokok (jika program perusahaan aktif)</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="iuran_pensiun">
+          <span class="switch-track"></span>
+        </label>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top: 14px;">
+      <div class="field">
+        <label>Potongan lainnya (pinjaman, koperasi, dll)</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="pot_lain" value="0" min="0" step="50000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Cicilan perusahaan (jika ada)</label>
+        <div class="idr"><span class="idr-prefix">Rp</span>
+          <input type="number" id="pot_cicilan" value="0" min="0" step="50000">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-hitung" onclick="hitung()">Hitung Gaji Bersih →</button>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="result-grid">
+      <div class="stat-card thp">
+        <div class="stat-label">Take Home Pay (Gaji Bersih)</div>
+        <div class="stat-val" id="r_thp">—</div>
+      </div>
+      <div class="stat-card potong">
+        <div class="stat-label">Total Potongan</div>
+        <div class="stat-val" id="r_potong">—</div>
+      </div>
+      <div class="stat-card pph">
+        <div class="stat-label">PPh 21 per Bulan</div>
+        <div class="stat-val" id="r_pph">—</div>
+      </div>
+      <div class="stat-card bruto">
+        <div class="stat-label">Penghasilan Bruto</div>
+        <div class="stat-val" id="r_bruto">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rincian Perhitungan</div>
+      <table class="br-table">
+        <tbody id="breakdown_body"></tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <strong>Catatan:</strong> Kalkulator ini menggunakan tarif PPh 21 progresif UU HPP 2022: 5% (s.d. Rp60 juta), 15% (Rp60–250 juta), 25% (Rp250–500 juta), 30% (Rp500 juta–5 miliar), 35% (di atas Rp5 miliar). PTKP sesuai PMK 101/2016. Hasil perhitungan bersifat <em>estimasi</em> — konsultasikan dengan HRD atau konsultan pajak untuk keputusan resmi.
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Kalkulator Gaji Indonesia &nbsp;·&nbsp; Hanya untuk estimasi &nbsp;·&nbsp; Bukan pengganti konsultasi perpajakan resmi
+</footer>
+
+<script>
+  const PTKP = {
+    TK0: 54000000, TK1: 58500000, TK2: 63000000, TK3: 67500000,
+    K0: 58500000, K1: 63000000, K2: 67500000, K3: 72000000,
+    HB0: 112500000
+  };
+
+  function fmt(n) {
+    return 'Rp\u00A0' + Math.round(n).toLocaleString('id-ID');
+  }
+
+  function calcPPh(pkp) {
+    if (pkp <= 0) return 0;
+    let tax = 0;
+    const brackets = [
+      [60e6, 0.05], [190e6, 0.15], [250e6, 0.25], [4500e6, 0.30], [Infinity, 0.35]
+    ];
+    let rem = pkp;
+    for (const [limit, rate] of brackets) {
+      if (rem <= 0) break;
+      const chunk = Math.min(rem, limit);
+      tax += chunk * rate;
+      rem -= chunk;
+    }
+    return tax;
+  }
+
+  function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+  function chk(id) { return document.getElementById(id).checked; }
+
+  function row(label, val, cls, indent) {
+    return `<tr class="${cls || ''}">
+      <td style="${indent ? 'padding-left:18px;color:var(--text-muted)' : ''}">${label}</td>
+      <td class="${cls === 'neg' ? 'neg' : cls === 'pos' ? 'pos' : ''}">${val}</td>
+    </tr>`;
+  }
+
+  function hitung() {
+    const gPokok    = v('gaji_pokok');
+    const tjJab     = v('tj_jabatan');
+    const tjTrans   = v('tj_transport');
+    const tjMakan   = v('tj_makan');
+    const tjKomun   = v('tj_komunikasi');
+    const tjLain    = v('tj_lain');
+    const tjPajak   = v('tj_pajak');
+    const bonus     = v('bonus');
+    const lembur    = v('lembur');
+    const potLain   = v('pot_lain');
+    const potCicilan= v('pot_cicilan');
+    const npwpMul   = parseFloat(document.getElementById('npwp').value);
+    const ptkpKey   = document.getElementById('ptkp').value;
+    const periode   = parseInt(document.getElementById('periode').value);
+
+    const bruto = gPokok + tjJab + tjTrans + tjMakan + tjKomun + tjLain + tjPajak + bonus + lembur;
+
+    const bpjsTk  = chk('bpjs_tk')  ? gPokok * 0.03 : 0;
+    const bpjsKes = chk('bpjs_kes') ? Math.min(gPokok * 0.01, 480000) : 0;
+    const pensiun = chk('iuran_pensiun') ? gPokok * 0.01 : 0;
+
+    const neto1   = bruto - bpjsTk - bpjsKes - pensiun - potLain - potCicilan;
+    const neto12  = neto1 * 12;
+    const biayaJab = Math.min(neto12 * 0.05, 6000000);
+    const ptkp    = PTKP[ptkpKey] || 54000000;
+    const pkp     = Math.max(0, neto12 - biayaJab - ptkp);
+    const pkpR    = Math.floor(pkp / 1000) * 1000;
+
+    const pph12   = calcPPh(pkpR) * npwpMul;
+    const pph1    = pph12 / 12;
+
+    const totalPot = bpjsTk + bpjsKes + pensiun + potLain + potCicilan + pph1;
+    const thp      = bruto - totalPot;
+
+    // Summary cards
+    document.getElementById('r_thp').textContent    = fmt(thp * periode);
+    document.getElementById('r_potong').textContent  = fmt(totalPot * periode);
+    document.getElementById('r_pph').textContent     = fmt(pph1);
+    document.getElementById('r_bruto').textContent   = fmt(bruto);
+
+    // Breakdown
+    let html = '';
+    html += row('Gaji pokok', fmt(gPokok), '');
+    if (tjJab)   html += row('+ Tunjangan jabatan', fmt(tjJab), '', true);
+    if (tjTrans) html += row('+ Tunjangan transport', fmt(tjTrans), '', true);
+    if (tjMakan) html += row('+ Tunjangan makan', fmt(tjMakan), '', true);
+    if (tjKomun) html += row('+ Tunjangan komunikasi', fmt(tjKomun), '', true);
+    if (tjLain)  html += row('+ Tunjangan lainnya', fmt(tjLain), '', true);
+    if (tjPajak) html += row('+ Tunjangan pajak', fmt(tjPajak), '', true);
+    if (bonus)   html += row('+ Bonus / Insentif', fmt(bonus), '', true);
+    if (lembur)  html += row('+ Lembur', fmt(lembur), '', true);
+    html += `<tr class="subtotal"><td>= Total penghasilan bruto</td><td>${fmt(bruto)}</td></tr>`;
+
+    if (chk('bpjs_tk'))      html += row('− BPJS Ketenagakerjaan (JHT 2% + JP 1%)', fmt(bpjsTk), 'neg');
+    if (chk('bpjs_kes'))     html += row('− BPJS Kesehatan (1%, maks Rp480.000)', fmt(bpjsKes), 'neg');
+    if (chk('iuran_pensiun'))html += row('− Iuran pensiun (1%)', fmt(pensiun), 'neg');
+    if (potLain)             html += row('− Potongan lainnya', fmt(potLain), 'neg');
+    if (potCicilan)          html += row('− Cicilan perusahaan', fmt(potCicilan), 'neg');
+
+    html += `<tr class="subtotal"><td>= Penghasilan neto per bulan</td><td>${fmt(neto1)}</td></tr>`;
+    html += row('× 12 = Penghasilan neto setahun', fmt(neto12), '');
+    html += row('− Biaya jabatan (5%, maks Rp6 juta/tahun)', fmt(biayaJab), 'neg');
+    html += row(`− PTKP (${ptkpKey})`, fmt(ptkp), 'neg');
+    html += `<tr class="subtotal"><td>= PKP (Penghasilan Kena Pajak)</td><td>${fmt(pkpR)}</td></tr>`;
+    html += row('PPh 21 setahun', fmt(pph12), '');
+    html += `<tr class="subtotal"><td>PPh 21 per bulan</td><td class="neg">${fmt(pph1)}</td></tr>`;
+    html += `<tr class="subtotal" style="background:var(--accent-light)"><td style="color:var(--accent);font-weight:700">🏠 Take Home Pay per bulan</td><td style="color:var(--accent);font-weight:700">${fmt(thp)}</td></tr>`;
+
+    if (periode > 1) {
+      html += `<tr class="subtotal"><td>Take Home Pay × ${periode} bulan</td><td class="pos">${fmt(thp * periode)}</td></tr>`;
+    }
+
+    document.getElementById('breakdown_body').innerHTML = html;
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+</body>
+</html>
